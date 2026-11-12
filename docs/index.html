@@ -1,70 +1,99 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Báo cáo Bài 1: Hello Cloud API</title>
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.6; padding: 24px; max-width: 900px; margin: 0 auto; color: #24292e; }
-    h1, h2 { color: #0366d6; border-bottom: 1px solid #eaecef; padding-bottom: 0.3em; }
-    table { width: 100%; border-collapse: collapse; margin: 20px 0; }
-    th, td { border: 1px solid #dfe2e5; padding: 10px 14px; text-align: left; }
-    th { background-color: #f6f8fa; }
-    tr:nth-child(even) { background-color: #fbfcfd; }
-    .card { background: #f6f8fa; border: 1px solid #e1e4e8; border-radius: 6px; padding: 16px; margin-bottom: 16px; }
-    code { background-color: rgba(27,31,35,0.05); padding: 0.2em 0.4em; border-radius: 3px; font-family: monospace; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Báo cáo Lab 2 - Điện toán đám mây (2324802010147)</title>
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; max-width: 900px; margin: 40px auto; padding: 0 20px; color: #1f2937; }
+        h1 { color: #111827; border-bottom: 2px solid #2563eb; padding-bottom: 10px; }
+        h2 { color: #1d4ed8; margin-top: 30px; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 0.95rem; }
+        th, td { border: 1px solid #d1d5db; padding: 10px 12px; text-align: left; }
+        th { background-color: #f3f4f6; font-weight: 600; }
+        .card { background: #f8fafc; border-left: 4px solid #2563eb; padding: 15px 20px; margin: 15px 0; border-radius: 4px; }
+        code { background: #e5e7eb; padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+    </style>
 </head>
 <body>
-  <h1>Báo cáo Bài 1: Lập trình trên máy ảo đám mây đầu tiên</h1>
+    <h1>Báo cáo Thực hành Bài 2: Container và Mô phỏng Trung tâm Dữ liệu</h1>
+    <p><strong>Sinh viên:</strong> Lê Thành Trung | <strong>MSSV:</strong> 2324802010147 | <strong>GitHub:</strong> <code>tnghm13579-code</code></p>
+    <p><strong>Link Image trên GHCR:</strong> <a href="https://github.com/tnghm13579-code/notes-api/pkgs/container/notes-api" target="_blank">ghcr.io/tnghm13579-code/notes-api:1.0</a></p>
 
-  <h2>1. Bảng đo và so sánh môi trường</h2>
-  <table>
-    <thead>
-      <tr>
-        <th>Tiêu chí</th>
-        <th>Máy cá nhân</th>
-        <th>GitHub Codespace</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td><strong>Thời gian từ lúc bắt đầu đến khi chạy được node -v</strong></td>
-        <td>15 - 30 phút (tải bộ cài .msi, chạy wizard, cấu hình PATH)</td>
-        <td>Dưới 2 phút (~1 phút 30 giây, dựng tự động từ container)</td>
-      </tr>
-      <tr>
-        <td><strong>Số CPU, RAM (từ API / phần cứng)</strong></td>
-        <td>12 vCPU (10 Cores), 15.6 GB RAM</td>
-        <td>2 vCPU, 7.8 GB RAM</td>
-      </tr>
-      <tr>
-        <td><strong>Hệ điều hành</strong></td>
-        <td>Windows 11 (Intel Core 7 150U)</td>
-        <td>Linux 6.8.0-1064-azure</td>
-      </tr>
-      <tr>
-        <td><strong>Cách truy cập từ thiết bị khác</strong></td>
-        <td>Cùng mạng Wi-Fi LAN và mở tường lửa, hoặc dùng tunnel (ngrok)</td>
-        <td>Port Forwarding (chuyển Visibility sang Public, truy cập link HTTPS)</td>
-      </tr>
-      <tr>
-        <td><strong>Chi phí, đo bằng gì</strong></td>
-        <td>Chi phí mua phần cứng ban đầu, tiền điện tiêu thụ (kWh)</td>
-        <td>Đo bằng Core-giờ (Core-hours) và dung lượng lưu trữ (GB-month). Đã dùng: 0.52 hr máy 2-core (~1.04 core-hours) và 0.03 GB-month</td>
-      </tr>
-    </tbody>
-  </table>
+    <h2>Phần A: Đóng gói và Giới hạn Tài nguyên Container</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Tiêu chí đo lường</th>
+                <th>Kết quả thực tế</th>
+                <th>Ghi chú kỹ thuật</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Kích thước Image (<code>notes-api:1.0</code>)</td>
+                <td><strong>251 MB</strong> (Content size: 63.3 MB)</td>
+                <td>Base image <code>node:22-alpine</code>, tối ưu qua <code>.dockerignore</code></td>
+            </tr>
+            <tr>
+                <td>Thời gian khởi động Container</td>
+                <td><strong>0.387 giây</strong> (<code>real 0m0.387s</code>)</td>
+                <td>Đo bằng lệnh <code>time docker run --rm notes-api:1.0 node -e "1"</code></td>
+            </tr>
+            <tr>
+                <td>Giới hạn tài nguyên (<code>notes2</code>)</td>
+                <td><strong>0.5 CPU / 128 MB RAM</strong></td>
+                <td>Xác minh qua <code>docker stats</code>, tiến trình tự khởi động lại nhờ <code>--restart unless-stopped</code></td>
+            </tr>
+        </tbody>
+    </table>
 
-  <h2>2. Đối chiếu 5 đặc tính điện toán đám mây của NIST</h2>
-  <div class="card">
-    <ol>
-      <li><strong>Tự phục vụ theo yêu cầu (On-demand self-service):</strong> Tự khởi tạo môi trường lập trình hoàn chỉnh thông qua thao tác bấm nút tạo Codespace trên GitHub mà không cần nhân viên IT can thiệp thủ công.</li>
-      <li><strong>Truy cập mạng rộng (Broad network access):</strong> Ứng dụng sau khi chuyển cổng sang chế độ Public có thể truy cập lập tức từ bất kỳ thiết bị nào (điện thoại, máy tính bảng) qua mạng Internet bằng giao thức HTTPS.</li>
-      <li><strong>Gộp tài nguyên (Resource pooling):</strong> Môi trường Codespace chạy trong container được cấp phát động, dùng chung hạ tầng máy chủ vật lý của Azure/GitHub với nhiều người dùng khác.</li>
-      <li><strong>Co giãn nhanh (Rapid elasticity):</strong> Cho phép thay đổi cấu hình phần cứng (nâng cấp từ 2-core lên 4-core hoặc 8-core) và khởi tạo/hủy máy ảo nhanh chóng chỉ với vài cú nhấp chuột.</li>
-      <li><strong>Dịch vụ đo lường được (Measured service):</strong> Hệ thống theo dõi chi tiết tài nguyên sử dụng theo thời gian thực tại trang Billing Usage (đo bằng Core-hours và dung lượng lưu trữ GB-month).</li>
-    </ol>
-  </div>
+    <h2>Phần B: Mô phỏng Trung tâm Dữ liệu với CloudSim Plus</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Lần chạy</th>
+                <th>Cấu hình thay đổi</th>
+                <th>Thời điểm hoàn thành Cloudlet cuối</th>
+                <th>Giải thích hiện tượng</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Lần 0</strong></td>
+                <td>Giữ nguyên (1 Host 8 cores, 2 VMs 4 cores, 4 Cloudlets 2 cores, TimeShared)</td>
+                <td><strong>20.1 giây</strong></td>
+                <td>Mỗi VM gánh 2 Cloudlet chạy đồng thời (tổng 4 cores/VM), thực thi mất 20.0s (từ 0.1s đến 20.1s).</td>
+            </tr>
+            <tr>
+                <td><strong>Lần 1</strong></td>
+                <td>Nhân đôi <code>VMS</code> (từ 2 lên 4)</td>
+                <td><strong>20.1 giây</strong></td>
+                <td>Host vật lý chỉ có 8 CPU cores nên chỉ cấp phát được 2 VM (4 cores/VM); 2 VM còn lại bị từ chối do thiếu tài nguyên Host.</td>
+            </tr>
+            <tr>
+                <td><strong>Lần 2</strong></td>
+                <td>Nhân đôi <code>CLOUDLETS</code> (từ 4 lên 8)</td>
+                <td><strong>40.1 giây</strong></td>
+                <td>Số lượng tác vụ tăng gấp đôi trên cùng 2 VM (4 Cloudlet/VM). Cơ chế TimeShared chia sẻ CPU khiến thời gian thực thi tăng gấp đôi (40.0s).</td>
+            </tr>
+            <tr>
+                <td><strong>Lần 3</strong></td>
+                <td>Đổi sang <code>CloudletSchedulerSpaceShared</code></td>
+                <td><strong>20.1 giây</strong></td>
+                <td>Mỗi VM có 4 cores đủ cấp phát độc quyền cho 2 Cloudlet (2 cores/Cloudlet) chạy song song cùng lúc mà không cần xếp hàng chờ.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>Câu hỏi Phản biện</h2>
+    <div class="card">
+        <p><strong>1. So sánh cơ chế cô lập và chi phí giữa Container (Phần A) và Máy ảo VM (Phần B):</strong></p>
+        <p>Container sử dụng trực tiếp nhân (kernel) của hệ điều hành máy chủ thông qua các cơ chế <strong>namespaces</strong> (cô lập tiến trình, mạng, hệ thống tệp) và <strong>cgroups</strong> (giới hạn CPU/RAM), giúp giảm thiểu chi phí tài nguyên (overhead) và khởi động gần như tức thì (0.387 giây) với kích thước gọn nhẹ. Ngược lại, máy ảo (VM) ảo hóa ở mức phần cứng thông qua Hypervisor và phải đóng gói toàn bộ hệ điều hành khách (Guest OS) riêng biệt, mang lại mức độ cô lập an ninh mạnh mẽ hơn nhưng tiêu tốn nhiều tài nguyên lưu trữ, bộ nhớ và thời gian khởi tạo hơn đáng kể.</p>
+    </div>
+    <div class="card">
+        <p><strong>2. Quan hệ giữa mô phỏng CloudSim Plus và kiến trúc đám mây thực tế:</strong></p>
+        <p>Kết quả mô phỏng phản ánh trực tiếp nguyên lý lập lịch và quản lý năng lực (capacity planning) trong các trung tâm dữ liệu đám mây thực tế (như AWS EC2 hoặc Kubernetes): khi tài nguyên vật lý của nút chủ (Host/Node) đạt ngưỡng bão hòa (như Lần 1), bộ lập lịch sẽ từ chối cấp phát thêm thực thể mới. Đồng thời, sự khác biệt giữa <code>TimeShared</code> và <code>SpaceShared</code> minh họa sự đánh đổi giữa việc chia sẻ tài nguyên tối đa hóa mật độ khai thác (nhưng dễ gây tranh chấp hiệu năng - noisy neighbor khi tải tăng ở Lần 2) với việc cấp phát tài nguyên chuyên biệt (dedicated cores) nhằm đảm bảo cam kết chất lượng dịch vụ (SLA).</p>
+    </div>
 </body>
 </html>
